@@ -15,7 +15,6 @@ namespace Kickback.Tank
         [SerializeField] private float turnSpeed = 180f;
         [SerializeField] private float recoilForce = 12f;
         [SerializeField] private float maxHorizontalSpeed = 18f;
-        [SerializeField] private float hoverLinearDamping = 2.5f;
 
         [Header("Jump")]
         [SerializeField] private float jumpForce = 8.5f;
@@ -52,8 +51,6 @@ namespace Kickback.Tank
 
         private void FixedUpdate()
         {
-            if (_inputSource == null) return;
-
             IsGrounded = CheckGrounded();
 
             TankInputData input = _inputSource.ConsumeInput();
@@ -91,61 +88,34 @@ namespace Kickback.Tank
 
         private void EnsureReferences()
         {
-            if (_rb == null)
-            {
-                _rb = GetComponent<Rigidbody>();
-                _rb.linearDamping = hoverLinearDamping;
-                _rb.constraints = RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
-            }
-
-            if (_collider == null)
-                _collider = GetComponent<Collider>();
-
-            if (_inputSource == null)
-            {
-                _inputSource = GetComponent<ITankInputSource>();
-                if (_inputSource == null)
-                    Debug.LogWarning($"[{nameof(TankMotor)}:{name}] No {nameof(ITankInputSource)} component found on '{name}'.", this);
-            }
+            _rb = GetComponent<Rigidbody>();
+            _collider = GetComponent<Collider>();
+            _inputSource = GetComponent<ITankInputSource>();
         }
 
         private bool CheckGrounded()
         {
-            if (!TryGetGroundCheckBox(_collider, out Vector3 center, out Vector3 halfExtents))
-                return false;
+            GetGroundCheckBox(_collider, out Vector3 center, out Vector3 halfExtents);
 
-            int hitCount = Physics.OverlapBoxNonAlloc(
-                center,
-                halfExtents,
-                _groundHits,
-                Quaternion.identity,
-                groundLayers,
-                QueryTriggerInteraction.Ignore);
+            int hitCount = Physics.OverlapBoxNonAlloc(center, halfExtents, _groundHits, Quaternion.identity,
+                groundLayers, QueryTriggerInteraction.Ignore);
 
             for (int i = 0; i < hitCount; i++)
             {
                 Collider hit = _groundHits[i];
-                if (hit != null && hit.transform != transform && !hit.transform.IsChildOf(transform))
+                if (hit.transform != transform && !hit.transform.IsChildOf(transform))
                     return true;
             }
 
             return false;
         }
 
-        private bool TryGetGroundCheckBox(Collider targetCollider, out Vector3 center, out Vector3 halfExtents)
+        private void GetGroundCheckBox(Collider targetCollider, out Vector3 center, out Vector3 halfExtents)
         {
-            if (targetCollider == null)
-            {
-                center = default;
-                halfExtents = default;
-                return false;
-            }
-
             Bounds b = targetCollider.bounds;
             float horizontalHalf = Mathf.Min(b.extents.x, b.extents.z) * 0.8f;
             center = new Vector3(b.center.x, b.min.y, b.center.z);
             halfExtents = new Vector3(horizontalHalf, groundCheckDistance, horizontalHalf);
-            return true;
         }
 
         private void ClampHorizontalVelocity()
@@ -163,8 +133,7 @@ namespace Kickback.Tank
         private void OnDrawGizmosSelected()
         {
             Collider col = _collider != null ? _collider : GetComponent<Collider>();
-            if (!TryGetGroundCheckBox(col, out Vector3 center, out Vector3 halfExtents))
-                return;
+            GetGroundCheckBox(col, out Vector3 center, out Vector3 halfExtents);
 
             Gizmos.color = IsGrounded ? Color.green : Color.red;
             Gizmos.DrawWireCube(center, halfExtents * 2f);

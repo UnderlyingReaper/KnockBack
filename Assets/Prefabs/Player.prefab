@@ -387,7 +387,6 @@ MonoBehaviour:
   turnSpeed: 180
   recoilForce: 12
   maxHorizontalSpeed: 18
-  hoverLinearDamping: 2.5
   jumpForce: 8.5
   groundCheckDistance: 0.08
   groundLayers:

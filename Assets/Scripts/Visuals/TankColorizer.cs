@@ -1,3 +1,4 @@
+using System;
 using Kickback.Core.Data;
 using UnityEngine;
 
@@ -46,15 +47,9 @@ namespace Kickback.Visuals
         public void ApplyColor()
         {
             Material mat = ResolveMaterial(selectedColor);
-            if (mat == null || targetRenderers == null)
-                return;
 
             for (int i = 0; i < targetRenderers.Length; i++)
-            {
-                Renderer target = targetRenderers[i];
-                if (target != null)
-                    target.sharedMaterial = mat;
-            }
+                targetRenderers[i].sharedMaterial = mat;
         }
 
         private Material ResolveMaterial(TankColor color)
@@ -70,7 +65,7 @@ namespace Kickback.Visuals
                 case TankColor.Yellow:
                     return yellowMaterial;
                 default:
-                    return redMaterial;
+                    throw new ArgumentOutOfRangeException(nameof(color), color, null);
             }
         }
     }

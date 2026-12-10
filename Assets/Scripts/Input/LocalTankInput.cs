@@ -42,8 +42,6 @@ namespace Kickback.Input
 
         private void OnDisable()
         {
-            if (_actions == null) return;
-
             Unsubscribe();
             _actions.Player.Disable();
             _fireQueued = false;
@@ -83,9 +81,6 @@ namespace Kickback.Input
 
         public TankInputData ConsumeInput()
         {
-            if (_actions == null || !_actions.Player.enabled)
-                return default;
-
             float rawRotate = _actions.Player.Move.ReadValue<Vector2>().x;
             float rotate = Mathf.Abs(rawRotate) < rotateDeadzone
                 ? 0f
@@ -110,8 +105,7 @@ namespace Kickback.Input
             if (_actions == null)
                 _actions = new InputSystem_Actions();
 
-            if (!string.IsNullOrEmpty(schemeName))
-                _actions.bindingMask = InputBinding.MaskByGroup(schemeName);
+            _actions.bindingMask = InputBinding.MaskByGroup(schemeName);
 
             if (device != null)
                 _actions.devices = new[] { device };
