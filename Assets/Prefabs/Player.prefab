@@ -283,6 +283,7 @@ GameObject:
   - component: {fileID: 1688892361551381924}
   - component: {fileID: 3562515442975556353}
   - component: {fileID: 807704627029391091}
+  - component: {fileID: -7288363034156495822}
   - component: {fileID: 3016401898067997493}
   m_Layer: 0
   m_Name: Player
@@ -392,6 +393,19 @@ MonoBehaviour:
   groundLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!114 &-7288363034156495822
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5246829730453267522}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb4088e8efbd892498a13047304118e1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Kickback.Tank.TankHealth
+  maxHealth: 100
 --- !u!114 &3016401898067997493
 MonoBehaviour:
   m_ObjectHideFlags: 0

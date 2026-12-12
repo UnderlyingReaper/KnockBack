@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Kickback.Core.Data;
 using Kickback.Input;
@@ -17,6 +18,8 @@ namespace Kickback.Match
         [SerializeField] private GameObject tankPrefab;
         [SerializeField] private Transform[] spawnPoints;
         [SerializeField, Range(1, 4)] private int maxPlayers = 4;
+
+        public IReadOnlyList<GameObject> SpawnedTanks => _spawnedTanks;
 
         private readonly List<GameObject> _spawnedTanks = new List<GameObject>();
         private readonly HashSet<Gamepad> _assignedGamepads = new HashSet<Gamepad>();
@@ -73,7 +76,10 @@ namespace Kickback.Match
             if (!Application.isPlaying) return;
 
             foreach (GameObject obj in _spawnedTanks)
+            {
+                GameEvents.CallOnTankRemoved(obj);
                 Destroy(obj);
+            }
 
             _spawnedTanks.Clear();
             _assignedGamepads.Clear();
@@ -98,6 +104,7 @@ namespace Kickback.Match
             tank.GetComponent<TankColorizer>().SetColor(GetNextTankColor());
 
             _spawnedTanks.Add(tank);
+            GameEvents.CallOnTankSpawned(tank);
             return tank;
         }
 
