@@ -180,6 +180,37 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &3807613446955400967
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1284234507541230076}
+  m_Layer: 0
+  m_Name: 'Projectile Spawn '
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1284234507541230076
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3807613446955400967}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.3829999, z: 1.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 964700810204612247}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4781334582112045786
 GameObject:
   m_ObjectHideFlags: 0
@@ -282,9 +313,12 @@ GameObject:
   - component: {fileID: 629832943962632529}
   - component: {fileID: 1688892361551381924}
   - component: {fileID: 3562515442975556353}
+  - component: {fileID: 51627435997488540}
   - component: {fileID: 807704627029391091}
   - component: {fileID: -7288363034156495822}
+  - component: {fileID: -1338939149139221322}
   - component: {fileID: 3016401898067997493}
+  - component: {fileID: 5251764407034577934}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -309,6 +343,7 @@ Transform:
   - {fileID: 2531101967622916952}
   - {fileID: 2895019032586741365}
   - {fileID: 9083855981785984308}
+  - {fileID: 1284234507541230076}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &629832943962632529
@@ -330,8 +365,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1.0615952, z: 1.9767215}
-  m_Center: {x: 0, y: 0.16718662, z: 0.24198091}
+  m_Size: {x: 1, y: 0.96554565, z: 1.9767215}
+  m_Center: {x: 0, y: 0.119161844, z: 0.24198091}
 --- !u!54 &1688892361551381924
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -373,6 +408,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Kickback.Input.LocalTankInput
   controlScheme: 0
   rotateDeadzone: 0.05
+--- !u!114 &51627435997488540
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5246829730453267522}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f9cfb1c95822b842aa055196fbab849, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Kickback.Tank.TankController
 --- !u!114 &807704627029391091
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -386,7 +433,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Kickback.Tank.TankMotor
   turnSpeed: 180
-  recoilForce: 12
   maxHorizontalSpeed: 18
   jumpForce: 8.5
   groundCheckDistance: 0.08
@@ -406,6 +452,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Kickback.Tank.TankHealth
   maxHealth: 100
+--- !u!114 &-1338939149139221322
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5246829730453267522}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b3d64d4e9ea34fe428c7824f2a7b0ed2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Kickback.Tank.TankShooter
+  projectileSpawnPoint: {fileID: 1284234507541230076}
+  projectilePrefab: {fileID: -9187346211699929900, guid: 55d8e7f9e084ff346ba113e5290b65d6, type: 3}
+  recoilForce: 12
+  fireCooldown: 0.2
+  dryFireRecoilMultiplier: 0.5
 --- !u!114 &3016401898067997493
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -426,6 +489,20 @@ MonoBehaviour:
   targetRenderers:
   - {fileID: 5106692436142625973}
   - {fileID: 658854370256173532}
+--- !u!114 &5251764407034577934
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5246829730453267522}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bfd572717cc96264cb5c1dbfb919f2ea, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Kickback.Tank.TankAmmo
+  maxAmmo: 3
+  regenDuration: 0.8
 --- !u!1 &6006113002566716794
 GameObject:
   m_ObjectHideFlags: 0

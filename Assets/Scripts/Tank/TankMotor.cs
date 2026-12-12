@@ -1,19 +1,18 @@
 using System;
-using Kickback.Core.Data;
 using Kickback.Core.Interfaces;
 using UnityEngine;
 
 namespace Kickback.Tank
 {
     /// <summary>
-    /// Physics-driven tank locomotion: rotates 360 degrees, jumps when grounded, and moves solely via cannon recoil.
+    /// Physics-driven tank locomotion: rotates 360 degrees, jumps when grounded,
+    /// and receives recoil or projectile knockback impulses.
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
-    public class TankMotor : MonoBehaviour
+    public class TankMotor : MonoBehaviour, IKnockbackable
     {
-        [Header("Movement & Recoil")]
+        [Header("Movement")]
         [SerializeField] private float turnSpeed = 180f;
-        [SerializeField] private float recoilForce = 12f;
         [SerializeField] private float maxHorizontalSpeed = 18f;
 
         [Header("Jump")]
@@ -21,14 +20,12 @@ namespace Kickback.Tank
         [SerializeField] private float groundCheckDistance = 0.08f;
         [SerializeField] private LayerMask groundLayers = ~0;
 
-        public event Action OnFired;
         public event Action OnJumped;
 
         public bool IsGrounded { get; private set; }
 
         private Rigidbody _rb;
         private Collider _collider;
-        private ITankInputSource _inputSource;
         private readonly Collider[] _groundHits = new Collider[8];
 
         private void Awake()
@@ -36,41 +33,23 @@ namespace Kickback.Tank
             EnsureReferences();
         }
 
-        private void OnEnable()
-        {
-            EnsureReferences();
-        }
-
         /// <summary>
-        /// Allows external spawners (local, AI, or future NGO) to inject an input source.
+        /// Advances tank rotation, grounded jump, and speed clamping for one physics step.
         /// </summary>
-        public void SetInputSource(ITankInputSource inputSource)
-        {
-            _inputSource = inputSource;
-        }
-
-        private void FixedUpdate()
+        public void TickMovement(float rotateInput, bool jumpPressed, float fixedDeltaTime)
         {
             IsGrounded = CheckGrounded();
-
-            TankInputData input = _inputSource.ConsumeInput();
 
             // Prevent physics collisions from inducing unintended spin.
             _rb.angularVelocity = Vector3.zero;
 
-            if (Mathf.Abs(input.Rotate) > 0.001f)
+            if (Mathf.Abs(rotateInput) > 0.001f)
             {
-                Quaternion delta = Quaternion.Euler(0f, input.Rotate * turnSpeed * Time.fixedDeltaTime, 0f);
+                Quaternion delta = Quaternion.Euler(0f, rotateInput * turnSpeed * fixedDeltaTime, 0f);
                 _rb.MoveRotation(_rb.rotation * delta);
             }
 
-            if (input.FirePressed)
-            {
-                _rb.AddForce(-transform.forward * recoilForce, ForceMode.Impulse);
-                OnFired?.Invoke();
-            }
-
-            if (input.JumpPressed && IsGrounded)
+            if (jumpPressed && IsGrounded)
             {
                 Vector3 velocity = _rb.linearVelocity;
                 if (velocity.y < 0f)
@@ -86,19 +65,29 @@ namespace Kickback.Tank
             ClampHorizontalVelocity();
         }
 
+        public void ApplyKnockback(Vector3 impulse)
+        {
+            _rb.AddForce(impulse, ForceMode.Impulse);
+            ClampHorizontalVelocity();
+        }
+
         private void EnsureReferences()
         {
             _rb = GetComponent<Rigidbody>();
             _collider = GetComponent<Collider>();
-            _inputSource = GetComponent<ITankInputSource>();
         }
 
         private bool CheckGrounded()
         {
             GetGroundCheckBox(_collider, out Vector3 center, out Vector3 halfExtents);
 
-            int hitCount = Physics.OverlapBoxNonAlloc(center, halfExtents, _groundHits, Quaternion.identity,
-                groundLayers, QueryTriggerInteraction.Ignore);
+            int hitCount = Physics.OverlapBoxNonAlloc(
+                center,
+                halfExtents,
+                _groundHits,
+                Quaternion.identity,
+                groundLayers,
+                QueryTriggerInteraction.Ignore);
 
             for (int i = 0; i < hitCount; i++)
             {
